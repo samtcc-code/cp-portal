@@ -90,7 +90,7 @@
   .empty { border: 1px dashed var(--border); border-radius: 16px; padding: 64px 24px; text-align: center; color: var(--muted-fg); }
   .empty h3 { font-family: var(--sans); font-weight: 600; font-size: 16px; color: var(--fg); margin-bottom: 4px; }
 
-  .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
   .btn.outline { background: var(--bg); border: 1px solid var(--border); color: var(--fg); }
   .btn.outline:hover { background: var(--muted); }
   .btn:disabled { opacity: .5; cursor: default; }
@@ -142,6 +142,36 @@
   .res-card .emoji { font-size: 22px; }
   .res-card p { margin: 0; font-size: 14px; color: var(--muted-fg); }
   .res-card .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* FAQ */
+  .faq-search { position: relative; max-width: 640px; margin-bottom: 18px; }
+  .faq-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted-fg); width: 18px; height: 18px; }
+  .faq-search input { padding: 14px 16px 14px 46px; font-size: 16px; border-radius: 999px; box-shadow: 0 1px 3px rgb(0 0 0 / .05); }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .cats button { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--muted-fg); display: inline-flex; gap: 6px; align-items: center; }
+  .cats button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .cats button .n { font-size: 11px; opacity: .7; }
+  .faq-group { margin-bottom: 28px; }
+  .faq-group h3 { font-size: 18px; margin-bottom: 10px; }
+  details.faq { border: 1px solid var(--border); border-radius: 14px; background: var(--card); margin-bottom: 10px; scroll-margin-top: 90px; transition: border-color .2s, box-shadow .2s; }
+  details.faq[open] { background: var(--bg); box-shadow: 0 4px 16px rgb(0 0 0 / .05); }
+  details.faq.flash { border-color: hsl(344 48% 50% / .6); box-shadow: 0 0 0 4px hsl(344 50% 60% / .15); }
+  details.faq summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; gap: 12px; align-items: flex-start; font-weight: 600; font-size: 15px; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary > span { flex: 1; }
+  details.faq summary > svg:last-child { color: var(--muted-fg); transition: transform .2s; margin-top: 2px; }
+  details.faq[open] summary > svg:last-child { transform: rotate(180deg); }
+  details.faq summary:focus-visible { outline: 2px solid hsl(260 60% 65% / .5); border-radius: 14px; }
+  .faq-a { padding: 0 18px 16px; font-size: 14px; line-height: 1.65; }
+  .faq-a a { color: var(--primary); }
+  .faq-a code { background: var(--muted); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .faq-foot { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-fg); }
+  .faq-foot button { background: none; border: 0; padding: 0; font-size: 12px; color: var(--muted-fg); cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  .faq-foot button:hover { color: var(--fg); }
+  mark { background: hsl(39 80% 62% / .35); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .stuck { margin-top: 32px; padding: 24px; border-radius: 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .stuck h3 { font-size: 20px; }
+  .stuck p { margin: 4px 0 0; color: var(--muted-fg); font-size: 14px; }
 
   .center { max-width: 420px; margin: 12vh auto 0; padding: 0 24px; }
   .center h1 { font-size: 34px; line-height: 1.15; margin: 14px 0 8px; }
@@ -210,6 +240,9 @@ const P = {
   mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
 const icon = (n, style = "") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${style ? `style="${style}"` : ""}>${P[n] || ""}</svg>`;
 
@@ -233,6 +266,12 @@ const demo = {
   ],
   milestones: { "1": [{ id: "m1", title: "Kickoff with founder", due_date: "2026-11-03", status: "Complete", description: "" }, { id: "m2", title: "First investor update", due_date: "2026-12-01", status: "In Progress", description: "Draft in the shared folder." }], "2": [], "3": [] },
   fields: { "1": [{ id: "f1", label: "Ops handbook", value: "https://docs.google.com/document/d/abc/edit", type: "Doc" }, { id: "f2", label: "Weekly sync", value: "Mondays 10am PT, founder joins the first 15 minutes.", type: "Text" }], "2": [], "3": [] },
+  faqs: [
+    { id: "q1", question: "How do I sign in to the portal?", answer_rich: [{ t: "Enter the email you applied with and we'll email you a " }, { t: "sign-in link", b: true }, { t: ". There's no password.\nIf it doesn't arrive, check spam, then request a new one." }], answer: "", category: "Portal & Account", keywords: "login password magic link", sort_order: 1, updated_at: "2026-12-20T10:00:00Z" },
+    { id: "q2", question: "When do payouts happen?", answer_rich: [{ t: "Payouts go out on the 15th of each month. See the " }, { t: "payouts guide", href: "https://example.com" }, { t: " for details." }], answer: "", category: "Payouts", keywords: "commission payment money paid", sort_order: 1, updated_at: "2026-12-18T10:00:00Z" },
+    { id: "q3", question: "What happens after someone taps my card?", answer_rich: [{ t: "Their details come to the team as a lead, credited to you." }], answer: "", category: "Tap Cards", keywords: "nfc qr card lead", sort_order: 1, updated_at: "2026-12-19T10:00:00Z" },
+    { id: "q4", question: "How is a referral credited to me?", answer_rich: [{ t: "Any lead that comes through your card or your link is credited to you for 12 months." }], answer: "", category: "Leads & Referrals", keywords: "credit attribution", sort_order: 1, updated_at: "2026-12-19T10:00:00Z" },
+  ],
   resources: [
     { id: "r1", title: "Embedded Leadership playbook", description: "How we run the first 30 days.", category: "Guide", link: "https://example.com", engagement: ["Embedded Leadership"], date_added: "2026-11-02" },
     { id: "r2", title: "Investor update template", description: "The format founders like.", category: "Template", link: "https://example.com", engagement: ["Fundraise Support"], date_added: "2026-10-12" },
@@ -252,6 +291,7 @@ const api = {
   },
   milestones: (id) => DEMO ? demo.milestones[id] : q(db.from("milestones").select("*").eq("client_id", id).order("due_date", { nullsFirst: false }).order("created_at")),
   fields: (id) => DEMO ? demo.fields[id] : q(db.from("client_fields").select("*").eq("client_id", id).order("created_at")),
+  faqs: () => DEMO ? demo.faqs.map((f) => ({ ...f, answer: f.answer_rich.map((x) => x.t).join("") })) : q(db.from("faqs").select("*")),
   resources: () => DEMO ? demo.resources : q(db.from("resources").select("*").order("date_added", { ascending: false, nullsFirst: false })),
   saveField: (cid, f) => {
     if (DEMO) { const l = demo.fields[cid]; const i = l.findIndex((x) => x.id === f.id); i >= 0 ? (l[i] = { ...l[i], ...f }) : l.push({ ...f, id: crypto.randomUUID() }); return; }
@@ -269,7 +309,7 @@ const api = {
 
 // ---- State & routing (#/clients/<id>, #/resources) -------------------------------------
 const app = document.getElementById("app");
-const S = { me: null, clients: null, search: "", res: { search: "", cat: "all", eng: "all" }, clientTab: "docs", fieldDraft: null };
+const S = { me: null, clients: null, search: "", faq: { q: "", cat: "all", open: null }, res: { search: "", cat: "all", eng: "all" }, clientTab: "docs", fieldDraft: null };
 const route = () => { const h = location.hash.replace(/^#\/?/, "").split("/"); return { view: h[0] || "resources", id: h[1] }; };
 window.addEventListener("hashchange", () => render());
 
@@ -311,9 +351,10 @@ async function homeView(view) {
   const admin = S.me.kind === "staff";
   let body;
   if (view === "resources") body = await resourcesTab();
+  else if (view === "faq") body = await faqTab();
   else body = await clientsTab(admin);
   app.innerHTML = header() + homeHero(skin) + `<main class="wrap">
-    ${tabsBar([["resources", "Resources"], ["clients", admin ? "All Clients" : "My Clients"]], view === "clients" ? "clients" : "resources", "data-go")}
+    ${tabsBar([["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
     <div id="tab">${body}</div></main>`;
   bindShell();
   app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = "#/" + b.dataset.go);
@@ -389,6 +430,7 @@ function drawResources() {
     : `<div class="empty"><h3>${S.resources.length ? "Nothing matches" : "No resources yet"}</h3><p>${S.resources.length ? "Try a different search or filter." : "The team will add guides, templates and tools here."}</p></div>`;
 }
 function bindHome(view) {
+  if (view === "faq") return bindFaq();
   if (view === "resources") {
     const upd = () => { S.res = { search: rq.value, cat: rc.value, eng: re.value }; drawResources(); };
     const rq = document.getElementById("rq"), rc = document.getElementById("rc"), re = document.getElementById("re");
@@ -397,6 +439,99 @@ function bindHome(view) {
     document.getElementById("q").oninput = (e) => { S.search = e.target.value; drawClients(); };
     drawClients();
   }
+}
+
+// ---- FAQ ----------------------------------------------------------------------
+const tokens = (q) => q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 1);
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Escape text and wrap search matches in <mark>.
+function hl(text, toks) {
+  if (!toks.length) return esc(text);
+  const re = new RegExp(`(${toks.map(reEsc).join("|")})`, "gi");
+  return String(text).split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+}
+// Notion formatting -> safe HTML.
+function richHtml(segs, toks) {
+  return (segs || []).map((x) => {
+    let h = hl(x.t, toks).replace(/\n/g, "<br>");
+    if (x.c) h = `<code>${h}</code>`;
+    if (x.b) h = `<strong>${h}</strong>`;
+    if (x.i) h = `<em>${h}</em>`;
+    if (x.u) h = `<u>${h}</u>`;
+    if (x.href) h = `<a href="${esc(safeUrl(x.href))}" target="_blank" rel="noopener">${h}</a>`;
+    return h;
+  }).join("");
+}
+// Every word must appear somewhere; question matches rank highest.
+function faqScore(f, toks) {
+  if (!toks.length) return 1;
+  const qn = f.question.toLowerCase(), kw = (f.keywords || "").toLowerCase(), an = (f.answer || "").toLowerCase(), ct = (f.category || "").toLowerCase();
+  let score = 0;
+  for (const t of toks) {
+    const s = (qn.includes(t) ? 5 : 0) + (kw.includes(t) ? 3 : 0) + (ct.includes(t) ? 2 : 0) + (an.includes(t) ? 1 : 0);
+    if (!s) return 0;
+    score += s;
+  }
+  return score;
+}
+const byOrder = (a, b) => (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9) || a.question.localeCompare(b.question);
+
+async function faqTab() {
+  S.faqs = await api.faqs();
+  return `<div style="margin-bottom:20px"><h2 style="font-size:28px">How can we help?</h2><p class="hint" style="margin-top:4px">Search the questions Continuity Partners ask most.</p></div>
+    <div class="faq-search">${icon("search")}<input id="fq" type="search" placeholder="Search questions, e.g. payouts, tap card, sign in…" value="${esc(S.faq.q)}" aria-label="Search the FAQ"></div>
+    <div class="cats" id="fcats"></div>
+    <div id="flist" aria-live="polite"></div>
+    <div class="stuck section-rainbow-bg"><div><h3>Still stuck?</h3><p>Ask the team in Slack and we'll get you an answer.</p></div>
+      <a class="btn btn-rainbow" href="${SLACK}" target="_blank" rel="noopener">${icon("slack")}Ask in Slack</a></div>`;
+}
+function faqItem(f, toks) {
+  const open = S.faq.open === f.id || (toks.length && false);
+  return `<details class="faq" id="faq-${f.id}" data-id="${f.id}" ${open ? "open" : ""}>
+    <summary>${icon("help", "color:var(--primary);margin-top:2px")}<span>${hl(f.question, toks)}</span>${icon("chev", "")}</summary>
+    <div class="faq-a">${f.answer_rich?.length ? richHtml(f.answer_rich, toks) : hl(f.answer || "", toks)}
+      <div class="faq-foot">${f.category ? `<span class="badge">${esc(f.category)}</span>` : ""}${f.updated_at ? `<span>Updated ${fmt(f.updated_at)}</span>` : ""}
+        <button type="button" data-copy="${f.id}">${icon("link", "width:13px;height:13px")}Copy link</button></div>
+    </div></details>`;
+}
+function drawFaqs() {
+  const toks = tokens(S.faq.q);
+  const scored = S.faqs.map((f) => [f, faqScore(f, toks)]).filter(([, s]) => s > 0);
+  const counts = {};
+  scored.forEach(([f]) => { const c = f.category || "General"; counts[c] = (counts[c] || 0) + 1; });
+  const cats = Object.keys(counts).sort();
+  if (S.faq.cat !== "all" && !counts[S.faq.cat]) S.faq.cat = "all";
+  document.getElementById("fcats").innerHTML = cats.length > 1 ? [["all", "All", scored.length], ...cats.map((c) => [c, c, counts[c]])]
+    .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}" aria-pressed="${S.faq.cat === k}">${esc(l)}<span class="n">${n}</span></button>`).join("") : "";
+  const shown = scored.filter(([f]) => S.faq.cat === "all" || (f.category || "General") === S.faq.cat);
+  let html;
+  if (!S.faqs.length) html = `<div class="empty"><h3>No questions yet</h3><p>The team is writing them now.</p></div>`;
+  else if (!shown.length) html = `<div class="empty"><h3>No answers for "${esc(S.faq.q)}"</h3><p>Try fewer or different words, or ask us in Slack below.</p></div>`;
+  else if (toks.length) html = `<p class="hint" style="margin:0 0 12px">${shown.length} result${shown.length === 1 ? "" : "s"}</p>` + shown.sort((a, b) => b[1] - a[1] || byOrder(a[0], b[0])).map(([f]) => faqItem(f, toks)).join("");
+  else html = (S.faq.cat === "all" ? cats : [S.faq.cat]).map((c) => {
+    const items = shown.filter(([f]) => (f.category || "General") === c).map(([f]) => f).sort(byOrder);
+    return items.length ? `<div class="faq-group"><h3>${esc(c)}</h3>${items.map((f) => faqItem(f, toks)).join("")}</div>` : "";
+  }).join("");
+  const el = document.getElementById("flist");
+  el.innerHTML = html;
+  el.querySelectorAll("details.faq").forEach((d) => d.addEventListener("toggle", () => {
+    if (d.open) { S.faq.open = d.dataset.id; history.replaceState(null, "", "#/faq/" + d.dataset.id); }
+  }));
+  el.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+    const url = location.origin + location.pathname + "#/faq/" + b.dataset.copy;
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { prompt("Copy this link:", url); }
+  });
+  document.querySelectorAll("#fcats [data-cat]").forEach((b) => b.onclick = () => { S.faq.cat = b.dataset.cat; drawFaqs(); });
+}
+function bindFaq() {
+  const input = document.getElementById("fq");
+  let t;
+  input.oninput = () => { clearTimeout(t); t = setTimeout(() => { S.faq.q = input.value; drawFaqs(); }, 120); };
+  drawFaqs();
+  if (S.faq.open) {
+    const d = document.getElementById("faq-" + S.faq.open);
+    if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1800); }
+  } else if (!matchMedia("(pointer: coarse)").matches) input.focus();
 }
 
 // ---- Client page -------------------------------------------------------------------
@@ -531,7 +666,8 @@ async function render() {
     const r = route();
     if (r.view === "clients" && r.id) return await clientView(r.id);
     S.clientTab = "docs"; S.fieldDraft = null;
-    return await homeView(r.view === "clients" ? "clients" : "resources");
+    if (r.view === "faq") { S.faq.open = r.id || null; if (r.id) { S.faq.q = ""; S.faq.cat = "all"; } }
+    return await homeView(["clients", "faq"].includes(r.view) ? r.view : "resources");
   } catch (e) {
     app.innerHTML = header() + `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
     bindShell();
