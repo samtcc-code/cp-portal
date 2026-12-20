@@ -172,6 +172,10 @@ const SKINS = {
 };
 const skinFor = (t) => ({ ...SKINS.default, ...(t ? { badge: t } : {}), ...(SKINS[(t || "").trim().toLowerCase()] || {}) });
 
+// Every client is Embedded Leadership for now, so a client with no type in
+// Notion is shown as one.
+const DEFAULT_CLIENT_TYPE = "Embedded Leadership";
+
 // Client sections, in order. Anything else lands in "Other".
 const SECTIONS = [
   { key: "Embedded Leadership", label: "Embedded Leadership", icon: "briefcase" },
@@ -244,7 +248,7 @@ const api = {
       q(db.from("clients").select("*").order("company_name")),
       q(db.from("client_fields").select("id,client_id,label,value").eq("type", "Doc")),
     ]);
-    return cs.map((c) => ({ ...c, docs: fs.filter((f) => f.client_id === c.id && f.value) }));
+    return cs.map((c) => ({ ...c, client_type: c.client_type || DEFAULT_CLIENT_TYPE, docs: fs.filter((f) => f.client_id === c.id && f.value) }));
   },
   milestones: (id) => DEMO ? demo.milestones[id] : q(db.from("milestones").select("*").eq("client_id", id).order("due_date", { nullsFirst: false }).order("created_at")),
   fields: (id) => DEMO ? demo.fields[id] : q(db.from("client_fields").select("*").eq("client_id", id).order("created_at")),
