@@ -174,6 +174,25 @@
   .stuck h3 { font-size: 20px; }
   .stuck p { margin: 4px 0 0; color: var(--muted-fg); font-size: 14px; }
 
+  /* Leads */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .tile b { display: block; font-family: var(--serif, "DM Serif Display", serif); font-size: 28px; font-weight: 400; line-height: 1.1; }
+  .tile span { font-size: 12px; color: var(--muted-fg); }
+  .evmode { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 16px 18px; border-radius: 16px; margin-bottom: 20px; }
+  .evmode form { display: flex; gap: 8px; flex: 1; min-width: 240px; }
+  .evmode input { flex: 1; }
+  .leadrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); margin-bottom: 8px; }
+  .leadrow .who { font-weight: 600; word-break: break-all; }
+  .leadrow .meta { font-size: 12px; color: var(--muted-fg); margin-top: 3px; }
+  .leadrow .boxes { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+  .leadrow label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+  .leadrow input[type=checkbox] { width: 16px; height: 16px; accent-color: hsl(344 48% 50%); }
+  @media (max-width: 640px) { .leadrow { grid-template-columns: 1fr; } }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+  .seg button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; color: var(--muted-fg); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
   /* My card */
   .mycard { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
   @media (max-width: 760px) { .mycard { grid-template-columns: 1fr; } }
@@ -251,6 +270,8 @@ const P = {
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
@@ -276,6 +297,16 @@ const demo = {
   ],
   milestones: { "1": [{ id: "m1", title: "Kickoff with founder", due_date: "2026-11-03", status: "Complete", description: "" }, { id: "m2", title: "First investor update", due_date: "2026-12-01", status: "In Progress", description: "Draft in the shared folder." }], "2": [], "3": [] },
   fields: { "1": [{ id: "f1", label: "Ops handbook", value: "https://docs.google.com/document/d/abc/edit", type: "Doc" }, { id: "f2", label: "Weekly sync", value: "Mondays 10am PT, founder joins the first 15 minutes.", type: "Text" }], "2": [], "3": [] },
+  events: [
+    ...Array.from({ length: 9 }, (_, i) => ({ kind: ["tap", "scan", "visit"][i % 3], event_name: i < 5 ? "Founder Summit" : null, created_at: new Date(Date.now() - i * 864e5).toISOString() })),
+    { kind: "save_contact", event_name: "Founder Summit", created_at: new Date().toISOString() },
+    { kind: "email_drop", event_name: "Founder Summit", created_at: new Date().toISOString() },
+  ],
+  leads: [
+    { id: "l1", email: "maria@startup.co", name: "Maria Lopez", event_name: "Founder Summit", source: "card", created_at: new Date().toISOString(), first_call_at: null, handed_off_at: null },
+    { id: "l2", email: "dev@acme.io", name: null, event_name: null, source: "manual", note: "Met at coffee", created_at: new Date(Date.now() - 5 * 864e5).toISOString(), first_call_at: new Date().toISOString(), handed_off_at: null },
+  ],
+  todayEvent: null,
   faqs: [
     { id: "q1", question: "How do I sign in to the portal?", answer_rich: [{ t: "Enter the email you applied with and we'll email you a " }, { t: "sign-in link", b: true }, { t: ". There's no password.\nIf it doesn't arrive, check spam, then request a new one." }], answer: "", category: "Portal & Account", keywords: "login password magic link", sort_order: 1, updated_at: "2026-12-20T10:00:00Z" },
     { id: "q2", question: "When do payouts happen?", answer_rich: [{ t: "Payouts go out on the 15th of each month. See the " }, { t: "payouts guide", href: "https://example.com" }, { t: " for details." }], answer: "", category: "Payouts", keywords: "commission payment money paid", sort_order: 1, updated_at: "2026-12-18T10:00:00Z" },
@@ -302,6 +333,16 @@ const api = {
   milestones: (id) => DEMO ? demo.milestones[id] : q(db.from("milestones").select("*").eq("client_id", id).order("due_date", { nullsFirst: false }).order("created_at")),
   fields: (id) => DEMO ? demo.fields[id] : q(db.from("client_fields").select("*").eq("client_id", id).order("created_at")),
   faqs: () => DEMO ? demo.faqs.map((f) => ({ ...f, answer: f.answer_rich.map((x) => x.t).join("") })) : q(db.from("faqs").select("*")),
+  cardEvents: () => DEMO ? demo.events : q(db.from("card_events").select("slug,kind,event_name,created_at").gte("created_at", new Date(Date.now() - 400 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(20000)),
+  leads: () => DEMO ? demo.leads : q(db.from("leads").select("*, continuity_partners(full_name)").order("created_at", { ascending: false })),
+  addLead: (l) => DEMO ? demo.leads.unshift({ ...l, id: crypto.randomUUID(), source: "manual", created_at: now() }) : q(db.from("leads").insert({ ...l, cp_id: S.me.id, source: "manual" })),
+  setLead: (id, patch) => { if (DEMO) { Object.assign(demo.leads.find((l) => l.id === id), patch); return; } return q(db.from("leads").update(patch).eq("id", id)); },
+  todayEvent: async () => DEMO ? demo.todayEvent : ((await q(db.from("cp_events").select("id,name").eq("day", nyToday()).limit(1)))[0] || null),
+  setTodayEvent: (name) => {
+    if (DEMO) { demo.todayEvent = name ? { id: "e1", name } : null; return; }
+    return name ? q(db.from("cp_events").upsert({ cp_id: S.me.id, day: nyToday(), name }, { onConflict: "cp_id,day" }))
+                : q(db.from("cp_events").delete().eq("cp_id", S.me.id).eq("day", nyToday()));
+  },
   resources: () => DEMO ? demo.resources : q(db.from("resources").select("*").order("date_added", { ascending: false, nullsFirst: false })),
   saveField: (cid, f) => {
     if (DEMO) { const l = demo.fields[cid]; const i = l.findIndex((x) => x.id === f.id); i >= 0 ? (l[i] = { ...l[i], ...f }) : l.push({ ...f, id: crypto.randomUUID() }); return; }
@@ -361,11 +402,12 @@ async function homeView(view) {
   const admin = S.me.kind === "staff";
   let body;
   if (view === "card") body = cardTab();
+  else if (view === "leads") body = await leadsTab(admin);
   else if (view === "resources") body = await resourcesTab();
   else if (view === "faq") body = await faqTab();
   else body = await clientsTab(admin);
   app.innerHTML = header() + homeHero(skin) + `<main class="wrap">
-    ${tabsBar([...(S.me.card_slug || !admin ? [["card", "My Card"]] : []), ["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
+    ${tabsBar([...(S.me.card_slug || !admin ? [["card", "My Card"]] : []), ["leads", admin ? "All Leads" : "Leads"], ["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
     <div id="tab">${body}</div></main>`;
   bindShell();
   app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = "#/" + b.dataset.go);
@@ -443,6 +485,7 @@ function drawResources() {
 function bindHome(view) {
   if (view === "faq") return bindFaq();
   if (view === "card") return bindCard();
+  if (view === "leads") return bindLeads();
   if (view === "resources") {
     const upd = () => { S.res = { search: rq.value, cat: rc.value, eng: re.value }; drawResources(); };
     const rq = document.getElementById("rq"), rc = document.getElementById("rc"), re = document.getElementById("re");
@@ -460,7 +503,7 @@ function cardTab() {
   if (!S.me.card_slug) return `<div class="empty"><h3>Your card is on its way.</h3><p>The team is setting up your digital business card. It'll show up here once it's ready.</p></div>`;
   const url = cardUrl();
   let qr = "";
-  if (window.qrcode) { const g = qrcode(0, "M"); g.addData(url); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); S.qrPng = g.createDataURL(10, 4); }
+  if (window.qrcode) { const g = qrcode(0, "M"); g.addData(url + "?src=qr"); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); S.qrPng = g.createDataURL(10, 4); }
   return `<div class="mycard">
     <div class="card" style="display:block">
       <h2 style="font-size:26px">Your digital business card</h2>
@@ -485,6 +528,78 @@ function cardTab() {
 function bindCard() {
   const b = document.getElementById("copycard");
   if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(cardUrl()); toast("Link copied"); } catch { prompt("Copy this link:", cardUrl()); } };
+}
+
+// ---- Leads & card activity ------------------------------------------------------
+const nyToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const KINDS = [["visit", "Visits"], ["tap", "Taps"], ["scan", "Scans"], ["save_contact", "Contacts saved"], ["email_drop", "Emails left"]];
+async function leadsTab(admin) {
+  const [events, leads, today] = await Promise.all([api.cardEvents(), api.leads(), admin ? null : api.todayEvent()]);
+  S.lead = { events, leads, today, admin, range: S.lead?.range || "month", adding: false };
+  return `<div id="leadsBody">${leadsHtml()}</div>`;
+}
+function leadsHtml() {
+  const L = S.lead;
+  const since = L.range === "month" ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(0);
+  const ev = L.events.filter((e) => new Date(e.created_at) >= since);
+  const count = (k) => ev.filter((e) => e.kind === k).length;
+  const byEvent = {};
+  ev.filter((e) => e.event_name).forEach((e) => { const b = byEvent[e.event_name] ||= { taps: 0, leads: 0, last: e.created_at }; if (["tap", "scan", "visit"].includes(e.kind)) b.taps++; if (e.kind === "email_drop") b.leads++; if (e.created_at > b.last) b.last = e.created_at; });
+  const evRows = Object.entries(byEvent).sort((a, b) => b[1].last.localeCompare(a[1].last));
+  const owner = (l) => l.continuity_partners?.full_name || l.slug || "";
+  const leadRow = (l) => `<div class="leadrow">
+      <div><div class="who"><a href="mailto:${esc(l.email)}">${esc(l.name ? `${l.name} · ${l.email}` : l.email)}</a></div>
+        <div class="meta">${[fmt(l.created_at), l.event_name ? `at ${esc(l.event_name)}` : "", l.source === "manual" ? "added by hand" : "left on card", L.admin && owner(l) ? `card: ${esc(owner(l))}` : ""].filter(Boolean).join(" · ")}${l.note ? `<br>${esc(l.note)}` : ""}</div></div>
+      <div class="boxes">
+        <label><input type="checkbox" data-lead="${l.id}" data-f="first_call_at" ${l.first_call_at ? "checked" : ""}>First call done</label>
+        <label title="${l.first_call_at ? "" : "Do the first call first"}"><input type="checkbox" data-lead="${l.id}" data-f="handed_off_at" ${l.handed_off_at ? "checked" : ""} ${l.first_call_at ? "" : "disabled"}>Handed to TCC</label>
+      </div></div>`;
+  return `${L.admin ? "" : `<div class="evmode section-rainbow-bg">
+      ${icon("pin", "color:var(--primary);width:20px;height:20px")}
+      ${L.today ? `<div style="flex:1"><b>You're at ${esc(L.today.name)} today.</b><div class="hint">Taps, scans and emails today count toward it.</div></div>
+        <button class="btn outline" type="button" id="evChange">Change</button><button class="btn outline" type="button" id="evEnd">End</button>`
+      : `<div style="flex-basis:100%;font-size:14px"><b>At an event today?</b> Name it, and today's taps, scans and emails count toward it.</div>
+        <form id="evForm"><input id="evName" maxlength="80" placeholder="e.g. Founder Summit NYC" aria-label="Event name" required><button class="btn btn-rainbow" type="submit">Start</button></form>`}
+    </div>`}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <h2 style="font-size:24px">${L.admin ? "All cards" : "Your card"}</h2>
+      <div class="seg" role="group" aria-label="Time range"><button type="button" data-range="month" aria-pressed="${L.range === "month"}">This month</button><button type="button" data-range="all" aria-pressed="${L.range === "all"}">All time</button></div>
+    </div>
+    <div class="tiles">${KINDS.map(([k, label]) => `<div class="tile"><b>${count(k)}</b><span>${label}</span></div>`).join("")}</div>
+    ${evRows.length ? `<h3 style="font-size:18px;margin-bottom:10px">By event</h3><div class="chips" style="margin-bottom:28px;display:flex;flex-wrap:wrap;gap:8px">${evRows.map(([n, b]) => `<span class="stat">${esc(n)}<small>${b.taps} views · ${b.leads} email${b.leads === 1 ? "" : "s"}</small></span>`).join("")}</div>` : ""}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+      <h2 style="font-size:24px">${L.admin ? "All leads" : "Your leads"} <small class="hint" style="font-family:inherit;font-size:14px">${L.leads.length}</small></h2>
+      ${L.admin ? "" : `<button class="btn outline" type="button" id="addLeadBtn">${icon("plus", "width:14px;height:14px")}Add a lead</button>`}
+    </div>
+    <p class="hint" style="margin:0 0 14px">A lead counts once you've done the first call yourself and handed it to TCC. Tell us in <a href="${SLACK}" target="_blank" rel="noopener">Slack</a> when you hand one off.</p>
+    ${L.adding ? `<form id="leadForm" class="card" style="display:grid;gap:10px;margin-bottom:14px">
+        <input name="email" type="email" required placeholder="Email" aria-label="Email">
+        <input name="name" placeholder="Name (optional)" aria-label="Name">
+        <input name="note" placeholder="Where you met, what they need (optional)" aria-label="Note">
+        <div style="display:flex;gap:8px"><button class="btn btn-rainbow" type="submit">Save lead</button><button class="btn outline" type="button" id="cancelLead">Cancel</button></div></form>` : ""}
+    ${L.leads.length ? L.leads.map(leadRow).join("") : `<div class="empty"><h3>No leads yet</h3><p>When someone leaves their email on your card, it shows up here and we get an email too.</p></div>`}`;
+}
+function bindLeads() {
+  const L = S.lead, root = document.getElementById("leadsBody");
+  const redraw = () => { root.innerHTML = leadsHtml(); bindLeads(); };
+  root.querySelectorAll("[data-range]").forEach((b) => b.onclick = () => { L.range = b.dataset.range; redraw(); });
+  root.querySelectorAll("[data-lead]").forEach((c) => c.onchange = async () => {
+    const lead = L.leads.find((l) => l.id === c.dataset.lead);
+    const patch = { [c.dataset.f]: c.checked ? now() : null };
+    if (c.dataset.f === "first_call_at" && !c.checked) patch.handed_off_at = null;
+    try { await api.setLead(lead.id, patch); Object.assign(lead, patch); redraw(); } catch (e) { c.checked = !c.checked; toast(e.message || "Couldn't save"); }
+  });
+  const ef = document.getElementById("evForm");
+  if (ef) ef.onsubmit = async (e) => { e.preventDefault(); const name = document.getElementById("evName").value.trim(); if (!name) return;
+    try { await api.setTodayEvent(name); L.today = { name }; redraw(); toast("Event mode on"); } catch (e2) { toast(e2.message || "Couldn't save"); } };
+  const ch = document.getElementById("evChange"); if (ch) ch.onclick = () => { L.today = null; redraw(); };
+  const end = document.getElementById("evEnd"); if (end) end.onclick = async () => { try { await api.setTodayEvent(null); L.today = null; redraw(); } catch (e) { toast(e.message || "Couldn't save"); } };
+  const add = document.getElementById("addLeadBtn"); if (add) add.onclick = () => { L.adding = true; redraw(); };
+  const cancel = document.getElementById("cancelLead"); if (cancel) cancel.onclick = () => { L.adding = false; redraw(); };
+  const lf = document.getElementById("leadForm");
+  if (lf) lf.onsubmit = async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(lf));
+    const lead = { email: d.email.trim().toLowerCase(), name: d.name.trim() || null, note: d.note.trim() || null, event_name: L.today?.name || null };
+    try { await api.addLead(lead); L.leads = await api.leads(); L.adding = false; redraw(); toast("Lead saved"); } catch (e2) { toast(e2.message || "Couldn't save"); } };
 }
 
 // ---- FAQ ----------------------------------------------------------------------
@@ -715,7 +830,7 @@ async function render() {
     if (r.view === "faq") { S.faq.open = r.id || null; if (r.id) { S.faq.q = ""; S.faq.cat = "all"; } }
     const hasCard = S.me.kind !== "staff" || !!S.me.card_slug;
     const home = hasCard ? "card" : "resources";
-    const views = ["clients", "faq", "resources", ...(hasCard ? ["card"] : [])];
+    const views = ["clients", "faq", "resources", "leads", ...(hasCard ? ["card"] : [])];
     return await homeView(views.includes(r.view) ? r.view : home);
   } catch (e) {
     app.innerHTML = header() + `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
