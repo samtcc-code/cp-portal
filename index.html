@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuity Partner Portal · The Continuity Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy:#0C0A3E; --purple:#7B1E7A; --rose:#B33F62; --coral:#F9564F; --gold:#F3C677;
+    --lav:#F4F2FA; --line:#E6E4EE; --muted:#6B6A80;
+    --grad-b:linear-gradient(135deg,#1E1785,#7B1E7A);
+    --grad-kit:linear-gradient(135deg,hsl(301 45% 50%),hsl(344 48% 52%),hsl(3 80% 58%));
+    --accent:var(--rose); --cta:var(--grad-b);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"DM Sans",system-ui,sans-serif; color:var(--navy); background:#fff; line-height:1.5; }
+  ::selection { background:hsl(344 50% 60% / .2); }
+  h1,h2,h3,.serif { font-family:"DM Serif Display",Georgia,serif; font-weight:400; margin:0; }
+  h1 em, h2 em { color:var(--accent); }
+  a { color:var(--purple); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 32px; }
+  header { border-bottom:1px solid var(--line); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; height:68px; gap:16px; }
+  .logo { font-family:"DM Serif Display",serif; font-size:22px; line-height:1; text-decoration:none; color:var(--navy); }
+  .logo small { display:block; font-size:11px; letter-spacing:.02em; }
+  nav { display:flex; gap:6px; align-items:center; }
+  nav button.tab { background:none; border:0; font:inherit; color:var(--muted); padding:8px 14px; border-radius:999px; cursor:pointer; }
+  nav button.tab[aria-current="true"] { background:var(--lav); color:var(--navy); font-weight:500; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; padding:12px 24px; font:500 15px "DM Sans",sans-serif; color:#fff; background:var(--cta); cursor:pointer; }
+  .btn:hover { filter:brightness(.95); box-shadow:0 8px 32px hsl(344 50% 50% / .2); }
+  .btn.ghost { background:transparent; color:var(--navy); border:1px solid var(--line); }
+  .btn.small { padding:7px 16px; font-size:14px; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.14em; font-size:12px; font-weight:700; color:var(--accent); margin:0 0 10px; }
+  main.wrap { padding:56px 32px 96px; }
+  .hello h1 { font-size:44px; line-height:1.1; }
+  .hello p { color:var(--muted); max-width:560px; margin:12px 0 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; margin-top:40px; }
+  .card { position:relative; background:#fff; border:1px solid var(--line); border-radius:20px; padding:28px; overflow:hidden; text-align:left; font:inherit; color:inherit; }
+  button.card { cursor:pointer; width:100%; }
+  button.card:hover { border-color:#cfcce0; box-shadow:0 6px 24px rgb(12 10 62 / .06); }
+  .card.kit::before { content:""; position:absolute; inset:0 0 auto 0; height:4px; background:var(--grad-kit); }
+  .card h3 { font-size:24px; margin:10px 0 8px; }
+  .meta { color:var(--muted); font-size:14px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; padding:4px 12px; border-radius:999px; background:var(--lav); color:var(--navy); }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .panel { background:var(--lav); border-radius:20px; padding:28px 32px; margin-top:32px; }
+  .empty { color:var(--muted); }
+  .login { max-width:440px; margin:10vh auto 0; }
+  .login h1 { font-size:40px; line-height:1.1; margin-bottom:12px; }
+  input, textarea { width:100%; font:inherit; color:var(--navy); padding:12px 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  input:focus, textarea:focus { outline:2px solid hsl(260 60% 65%); outline-offset:1px; }
+  label { display:block; font-size:14px; font-weight:500; margin:20px 0 6px; }
+  .detail { display:grid; grid-template-columns:2fr 1fr; gap:32px; margin-top:32px; }
+  .detail section { border:1px solid var(--line); border-radius:20px; padding:28px; }
+  .detail h2 { font-size:26px; margin-bottom:12px; }
+  .scope { white-space:pre-wrap; }
+  ul.items { list-style:none; padding:0; margin:0; }
+  ul.items li { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line); }
+  ul.items li:first-child { border-top:0; }
+  .done { text-decoration:line-through; color:var(--muted); }
+  .check { width:20px; height:20px; margin-top:2px; accent-color:var(--purple); flex:none; }
+  .back { background:none; border:0; padding:0; font:inherit; color:var(--muted); cursor:pointer; }
+  .person { display:flex; gap:16px; align-items:flex-start; }
+  .avatar { width:56px; height:56px; border-radius:50%; object-fit:cover; background:var(--lav); flex:none; display:grid; place-items:center; font-family:"DM Serif Display",serif; font-size:22px; color:var(--purple); }
+  .note { font-size:14px; color:var(--muted); margin-top:16px; }
+  .error { color:#c0262d; }
+  .banner { background:var(--navy); color:#fff; font-size:13px; text-align:center; padding:6px; }
+  @media (max-width:760px) { .detail { grid-template-columns:1fr; } .hello h1 { font-size:34px; } nav button.tab { padding:8px 10px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------------------------------------------------------------------------
+// Settings. The publishable (anon) key is safe to have in a web page: what
+// each person can see is enforced by Supabase's row-level security.
+// ---------------------------------------------------------------------------
+const SUPABASE_URL = "https://krbglpzujzxyezwowwnn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_u2JyhP-jJtBaCrELPgkMjQ_AsUwULH9";
+
+// ---------------------------------------------------------------------------
+// Skins, chosen by the Continuity Partner's Type in Notion (case doesn't
+// matter). Anyone whose type isn't listed gets "default".
+// ---------------------------------------------------------------------------
+const SKINS = {
+  default: {
+    accent: "var(--rose)",
+    cta: "var(--grad-b)",
+    eyebrow: "Continuity Partner",
+    headline: (first) => `Welcome back, <em>${first}</em>.`,
+    intro: "Here are the clients you're working with right now.",
+    tabs: ["clients", "partners"],
+  },
+  // Example: add one entry per type, e.g.
+  // "embedded leader": { accent: "var(--purple)", eyebrow: "Embedded Leadership", ... },
+};
+const skinFor = (type) => ({ ...SKINS.default, ...(SKINS[(type || "").trim().toLowerCase()] || {}) });
+
+// Colours for status / type badges, cycling the brand palette.
+const PALETTE = ["#7B1E7A", "#B33F62", "#F9564F", "#F3C677", "#1E1785"];
+const colourFor = (s) => PALETTE[[...(s || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+
+// ---------------------------------------------------------------------------
+const DEMO = new URLSearchParams(location.search).has("demo");
+const db = DEMO ? null : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const app = document.getElementById("app");
+const state = { me: null, tab: "clients", client: null };
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }) : null;
+const badge = (s) => s ? `<span class="pill"><span class="dot" style="background:${colourFor(s)}"></span>${esc(s)}</span>` : "";
+const isKit = (t) => /kit/i.test(t || "");
+
+// ---- Data ---------------------------------------------------------------------
+const demo = {
+  me: { kind:"cp", name:"Ryan Example", status:"Active", active:true, delivery_eligible:true, cp_type:null },
+  clients: [
+    { id:"1", company_name:"BirthFUND", status:"06 - Ongoing", client_type:"Embedded Leadership", start_date:"2026-11-03", end_date:"2027-02-27", scope_of_work:"Interim COO while the founder is on leave.\nOwn weekly ops sync, payroll sign-off, and investor update drafts." },
+    { id:"2", company_name:"Luz de Atabey Midwifery Project", status:"05 - Onboarded", client_type:"Continuity Kit", start_date:"2027-01-06", end_date:null, scope_of_work:"Done-with-you Continuity Kit." },
+  ],
+  milestones: { "1": [ { id:"m1", title:"Kickoff with founder", due_date:"2026-11-03", completed_at:"2026-11-03" }, { id:"m2", title:"First investor update", due_date:"2026-12-01", completed_at:null } ], "2": [] },
+  fields: { "1": [ { id:"f1", label:"Weekly sync", value:"Mondays 10am PT" } ], "2": [] },
+  partners: [ { id:"p1", full_name:"Ryan Example", bio:"Operator, 2x COO.", headshot_url:null }, { id:"p2", full_name:"Ana Rivera", bio:"Fractional CFO for seed–Series B.", headshot_url:null } ],
+};
+
+async function q(promise) { const { data, error } = await promise; if (error) throw error; return data; }
+const api = {
+  me: () => DEMO ? demo.me : q(db.rpc("portal_me")),
+  clients: () => DEMO ? demo.clients : q(db.from("clients").select("id,company_name,status,client_type,start_date,end_date,scope_of_work").order("company_name")),
+  milestones: (id) => DEMO ? demo.milestones[id] : q(db.from("milestones").select("*").eq("client_id", id).order("due_date", { nullsFirst:false })),
+  fields: (id) => DEMO ? demo.fields[id] : q(db.from("client_fields").select("*").eq("client_id", id).order("created_at")),
+  partners: () => DEMO ? demo.partners : q(db.from("continuity_partners").select("id,full_name,bio,headshot_url").ilike("status", "active").order("full_name")),
+  addMilestone: (client_id, title, due_date) => DEMO ? demo.milestones[client_id].push({ id:crypto.randomUUID(), title, due_date, completed_at:null }) : q(db.from("milestones").insert({ client_id, title, due_date: due_date || null })),
+  toggleMilestone: (m, done) => { if (DEMO) { m.completed_at = done ? new Date().toISOString() : null; return; } return q(db.from("milestones").update({ completed_at: done ? new Date().toISOString() : null }).eq("id", m.id)); },
+  addField: (client_id, label, value) => DEMO ? demo.fields[client_id].push({ id:crypto.randomUUID(), label, value }) : q(db.from("client_fields").insert({ client_id, label, value })),
+  deleteField: (client_id, id) => { if (DEMO) { demo.fields[client_id] = demo.fields[client_id].filter((f) => f.id !== id); return; } return q(db.from("client_fields").delete().eq("id", id)); },
+};
+
+// ---- Screens ----------------------------------------------------------------------
+function loginScreen(msg = "") {
+  app.innerHTML = `
+    <main class="wrap"><div class="login">
+      <p class="eyebrow">Continuity Partner Portal</p>
+      <h1>Sign in with your <em>email</em>.</h1>
+      <p class="meta">Use the email you applied with. We'll send you a sign-in link.</p>
+      <form id="f">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        <p style="margin-top:20px"><button class="btn" type="submit">Send my sign-in link</button></p>
+        <p id="msg" class="meta">${msg}</p>
+      </form>
+    </div></main>`;
+  document.getElementById("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const out = document.getElementById("msg");
+    out.textContent = "Sending…";
+    const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    out.innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : "Check your inbox for a sign-in link. You can close this tab.";
+  };
+}
+
+function shell(skin, body) {
+  const me = state.me;
+  const tabs = me.kind === "staff" ? ["clients", "partners"] : skin.tabs;
+  const label = { clients: "My clients", partners: "Continuity Partners" };
+  if (me.kind === "staff") label.clients = "All clients";
+  document.documentElement.style.setProperty("--accent", skin.accent);
+  document.documentElement.style.setProperty("--cta", skin.cta);
+  app.innerHTML = `
+    ${DEMO ? `<div class="banner">Demo data. Nothing here is saved.</div>` : ""}
+    ${me.kind === "staff" ? `<div class="banner">Staff view: you can see every client.</div>` : ""}
+    <header><div class="wrap">
+      <a class="logo" href="#" data-tab="clients"><small>The</small>Continuity Co.</a>
+      <nav>
+        ${tabs.map((t) => `<button class="tab" data-tab="${t}" aria-current="${state.tab === t && !state.client}">${label[t]}</button>`).join("")}
+        <button class="btn ghost small" id="out">Sign out</button>
+      </nav>
+    </div></header>
+    <main class="wrap">${body}</main>`;
+  app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = (e) => { e.preventDefault(); state.tab = b.dataset.tab; state.client = null; render(); });
+  document.getElementById("out").onclick = async () => { if (!DEMO) await db.auth.signOut(); location.reload(); };
+}
+
+function notReady(title, text) {
+  app.innerHTML = `<main class="wrap"><div class="login">
+    <p class="eyebrow">Continuity Partner Portal</p><h1>${title}</h1><p class="meta">${text}</p>
+    <p style="margin-top:24px"><button class="btn ghost" id="out">Sign out</button></p></div></main>`;
+  document.getElementById("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+}
+
+async function clientsView(skin) {
+  const me = state.me;
+  const first = esc((me.name || "").split(" ")[0] || "there");
+  const canDeliver = me.kind === "staff" || me.delivery_eligible;
+  let list = "";
+  if (!canDeliver) {
+    list = `<div class="panel"><h3 class="serif" style="font-size:22px">You're all set up.</h3>
+      <p class="meta" style="margin:8px 0 0">Client work shows up here once the team clears you for delivery and matches you with a client. Nothing for you to do in the meantime.</p></div>`;
+  } else {
+    const clients = await api.clients();
+    list = clients.length ? `<div class="grid">${clients.map((c) => `
+      <button class="card ${isKit(c.client_type) ? "kit" : ""}" data-client="${c.id}">
+        <div class="row">${badge(c.client_type)}</div>
+        <h3>${esc(c.company_name)}</h3>
+        <div class="row">${badge(c.status)}</div>
+        <p class="meta" style="margin:14px 0 0">${dates(c) || "Dates to be confirmed"}</p>
+      </button>`).join("")}</div>`
+      : `<div class="panel"><p class="empty" style="margin:0">No clients yet. When the team assigns you to one, it'll appear here.</p></div>`;
+    window.__clients = clients;
+  }
+  shell(skin, `
+    <div class="hello">
+      <p class="eyebrow">${esc(me.kind === "staff" ? "Staff" : skin.eyebrow)}</p>
+      <h1>${skin.headline(first)}</h1>
+      <p>${canDeliver ? skin.intro : ""}</p>
+    </div>${list}`);
+  app.querySelectorAll("[data-client]").forEach((b) => b.onclick = () => {
+    state.client = window.__clients.find((c) => c.id === b.dataset.client); render();
+  });
+}
+
+const dates = (c) => [fmtDate(c.start_date), fmtDate(c.end_date)].filter(Boolean).join(" – ") || (c.start_date ? `From ${fmtDate(c.start_date)}` : "");
+
+async function clientView(skin) {
+  const c = state.client;
+  const [ms, fields] = await Promise.all([api.milestones(c.id), api.fields(c.id)]);
+  shell(skin, `
+    <button class="back" id="back">← All clients</button>
+    <div class="hello" style="margin-top:24px">
+      <div class="row">${badge(c.client_type)} ${badge(c.status)}</div>
+      <h1 style="margin-top:14px">${esc(c.company_name)}</h1>
+      <p>${dates(c) || "Dates to be confirmed"}</p>
+    </div>
+    <div class="detail">
+      <div style="display:grid;gap:32px;align-content:start">
+        <section><p class="eyebrow">Scope of work</p>
+          <div class="scope">${c.scope_of_work ? esc(c.scope_of_work) : `<span class="empty">The team hasn't added a scope yet.</span>`}</div></section>
+        <section><p class="eyebrow">Milestones</p>
+          <ul class="items">${(ms || []).map((m) => `
+            <li><input class="check" type="checkbox" data-ms="${m.id}" ${m.completed_at ? "checked" : ""} aria-label="Mark done">
+              <div><div class="${m.completed_at ? "done" : ""}">${esc(m.title)}</div>
+              ${m.due_date ? `<div class="meta">Due ${fmtDate(m.due_date)}</div>` : ""}</div></li>`).join("") || `<li class="empty">No milestones yet.</li>`}</ul>
+          <form id="addms" class="row" style="margin-top:16px">
+            <input name="title" required placeholder="Add a milestone" style="flex:2;min-width:180px">
+            <input name="due" type="date" style="flex:1;min-width:140px" aria-label="Due date">
+            <button class="btn small" type="submit">Add</button>
+          </form></section>
+      </div>
+      <section style="align-self:start"><p class="eyebrow">Shared notes</p>
+        <ul class="items">${(fields || []).map((f) => `
+          <li><div style="flex:1"><div class="meta">${esc(f.label)}</div><div>${esc(f.value)}</div></div>
+            <button class="back" data-delf="${f.id}" aria-label="Remove">✕</button></li>`).join("") || `<li class="empty">Nothing here yet.</li>`}</ul>
+        <form id="addf" style="margin-top:8px">
+          <label for="fl">Label</label><input id="fl" name="label" required placeholder="e.g. Slack channel">
+          <label for="fv">Detail</label><input id="fv" name="value" placeholder="#birthfund-ops">
+          <p style="margin:16px 0 0"><button class="btn small" type="submit">Add note</button></p>
+        </form>
+        <p class="note">Visible to everyone at The Continuity Co. working with this client.</p></section>
+    </div>`);
+  document.getElementById("back").onclick = () => { state.client = null; render(); };
+  app.querySelectorAll("[data-ms]").forEach((b) => b.onchange = async () => { await api.toggleMilestone(ms.find((m) => m.id === b.dataset.ms), b.checked); render(); });
+  app.querySelectorAll("[data-delf]").forEach((b) => b.onclick = async () => { await api.deleteField(c.id, b.dataset.delf); render(); });
+  document.getElementById("addms").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); await api.addMilestone(c.id, f.get("title"), f.get("due")); render(); };
+  document.getElementById("addf").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); await api.addField(c.id, f.get("label"), f.get("value")); render(); };
+}
+
+async function partnersView(skin) {
+  const ps = await api.partners();
+  shell(skin, `
+    <div class="hello"><p class="eyebrow">The network</p><h1>Continuity <em>Partners</em></h1>
+      <p>Everyone currently active with The Continuity Co.</p></div>
+    <div class="grid">${ps.map((p) => `
+      <div class="card person">
+        ${p.headshot_url ? `<img class="avatar" src="${esc(p.headshot_url)}" alt="">` : `<div class="avatar">${esc((p.full_name || "?")[0])}</div>`}
+        <div><h3 style="margin:0 0 6px;font-size:20px">${esc(p.full_name)}</h3><p class="meta" style="margin:0">${esc(p.bio || "")}</p></div>
+      </div>`).join("")}</div>`);
+}
+
+async function render() {
+  try {
+    const skin = skinFor(state.me.cp_type);
+    if (state.client) return await clientView(skin);
+    if (state.tab === "partners") return await partnersView(skin);
+    return await clientsView(skin);
+  } catch (e) {
+    app.innerHTML = `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
+  }
+}
+
+async function start() {
+  if (DEMO) { state.me = demo.me; return render(); }
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return loginScreen();
+  try { state.me = await api.me(); } catch (e) { return loginScreen(`<span class="error">${esc(e.message)}</span>`); }
+  if (!state.me || state.me.kind === "unknown")
+    return notReady("We couldn't find you.", `There's no Continuity Partner with ${esc(session.user.email)}. If you applied with a different email, sign out and use that one, or email the team.`);
+  if (state.me.kind === "cp" && !state.me.active)
+    return notReady("Almost there.", "Your application is with the team. You'll be able to use the portal once you're approved.");
+  render();
+}
+
+start();
+</script>
+</body>
+</html>
