@@ -365,7 +365,7 @@ async function homeView(view) {
   else if (view === "faq") body = await faqTab();
   else body = await clientsTab(admin);
   app.innerHTML = header() + homeHero(skin) + `<main class="wrap">
-    ${tabsBar([...(admin ? [] : [["card", "My Card"]]), ["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
+    ${tabsBar([...(S.me.card_slug || !admin ? [["card", "My Card"]] : []), ["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
     <div id="tab">${body}</div></main>`;
   bindShell();
   app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = "#/" + b.dataset.go);
@@ -713,8 +713,9 @@ async function render() {
     if (r.view === "clients" && r.id) return await clientView(r.id);
     S.clientTab = "docs"; S.fieldDraft = null;
     if (r.view === "faq") { S.faq.open = r.id || null; if (r.id) { S.faq.q = ""; S.faq.cat = "all"; } }
-    const home = S.me.kind === "staff" ? "resources" : "card";
-    const views = S.me.kind === "staff" ? ["clients", "faq", "resources"] : ["card", "clients", "faq", "resources"];
+    const hasCard = S.me.kind !== "staff" || !!S.me.card_slug;
+    const home = hasCard ? "card" : "resources";
+    const views = ["clients", "faq", "resources", ...(hasCard ? ["card"] : [])];
     return await homeView(views.includes(r.view) ? r.view : home);
   } catch (e) {
     app.innerHTML = header() + `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
