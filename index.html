@@ -270,7 +270,7 @@ const api = {
 // ---- State & routing (#/clients/<id>, #/resources) -------------------------------------
 const app = document.getElementById("app");
 const S = { me: null, clients: null, search: "", res: { search: "", cat: "all", eng: "all" }, clientTab: "docs", fieldDraft: null };
-const route = () => { const h = location.hash.replace(/^#\/?/, "").split("/"); return { view: h[0] || "clients", id: h[1] }; };
+const route = () => { const h = location.hash.replace(/^#\/?/, "").split("/"); return { view: h[0] || "resources", id: h[1] }; };
 window.addEventListener("hashchange", () => render());
 
 // ---- Shell ------------------------------------------------------------------------
@@ -313,10 +313,10 @@ async function homeView(view) {
   if (view === "resources") body = await resourcesTab();
   else body = await clientsTab(admin);
   app.innerHTML = header() + homeHero(skin) + `<main class="wrap">
-    ${tabsBar([["clients", admin ? "All Clients" : "My Clients"], ["resources", "Resources"]], view === "resources" ? "resources" : "clients", "data-go")}
+    ${tabsBar([["resources", "Resources"], ["clients", admin ? "All Clients" : "My Clients"]], view === "clients" ? "clients" : "resources", "data-go")}
     <div id="tab">${body}</div></main>`;
   bindShell();
-  app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = b.dataset.go === "clients" ? "#/" : "#/resources");
+  app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = "#/" + b.dataset.go);
   bindHome(view);
 }
 
@@ -403,7 +403,7 @@ function bindHome(view) {
 async function clientView(id) {
   if (!S.clients) S.clients = await api.clients();
   const c = S.clients.find((x) => x.id === id);
-  if (!c) { app.innerHTML = header() + `<main class="wrap"><p>Client not found. <a href="#/">Back to clients</a></p></main>`; return bindShell(); }
+  if (!c) { app.innerHTML = header() + `<main class="wrap"><p>Client not found. <a href="#/clients">Back to clients</a></p></main>`; return bindShell(); }
   const ro = ended(c);
   const [ms, fields] = await Promise.all([api.milestones(id), api.fields(id)]);
   const r = range(c.start_date, c.end_date);
@@ -422,7 +422,7 @@ async function clientView(id) {
       <div id="ctab">${tab === "milestones" ? milestonesHtml(ms, ro) : tab === "overview" ? overviewHtml(c) : docsHtml(fields, ro)}</div>
     </main>`;
   bindShell();
-  document.getElementById("back").onclick = () => location.hash = "#/";
+  document.getElementById("back").onclick = () => location.hash = "#/clients";
   app.querySelectorAll("[data-ctab]").forEach((b) => b.onclick = () => { S.clientTab = b.dataset.ctab; S.fieldDraft = null; render(); });
   bindClient(c, ms, fields, ro);
 }
@@ -531,7 +531,7 @@ async function render() {
     const r = route();
     if (r.view === "clients" && r.id) return await clientView(r.id);
     S.clientTab = "docs"; S.fieldDraft = null;
-    return await homeView(r.view === "resources" ? "resources" : "clients");
+    return await homeView(r.view === "clients" ? "clients" : "resources");
   } catch (e) {
     app.innerHTML = header() + `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
     bindShell();
