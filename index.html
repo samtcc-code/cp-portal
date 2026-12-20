@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root {
     --bg: hsl(0 0% 100%); --fg: hsl(230 25% 14%); --card: hsl(240 20% 98%);
@@ -173,6 +174,15 @@
   .stuck h3 { font-size: 20px; }
   .stuck p { margin: 4px 0 0; color: var(--muted-fg); font-size: 14px; }
 
+  /* My card */
+  .mycard { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .mycard { grid-template-columns: 1fr; } }
+  .cardlink { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
+  .cardlink code { font-size: 15px; background: var(--muted); padding: 8px 12px; border-radius: 10px; word-break: break-all; }
+  .qr { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+  .qr svg { width: 100%; height: auto; display: block; }
+  .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; }
+
   .center { max-width: 420px; margin: 12vh auto 0; padding: 0 24px; }
   .center h1 { font-size: 34px; line-height: 1.15; margin: 14px 0 8px; }
   .center p { color: var(--muted-fg); }
@@ -258,7 +268,7 @@ const toast = (msg) => { const t = document.createElement("div"); t.className = 
 const DEMO = new URLSearchParams(location.search).has("demo");
 const db = DEMO ? null : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const demo = {
-  me: { kind: "cp", name: "Ryan Example", status: "Active", active: true, delivery_eligible: true, cp_type: null },
+  me: { kind: "cp", name: "Ryan Example", status: "Active", active: true, delivery_eligible: true, cp_type: null, card_slug: "ryan_example", card_title: "Partner", nfc_shipped: false },
   clients: [
     { id: "1", company_name: "BirthFUND", status: "06 - Ongoing", client_type: "Embedded Leadership", start_date: "2026-11-03", end_date: "2027-02-27", scope_of_work: "Interim COO while the founder is on leave.\nOwn weekly ops sync, payroll sign-off and investor update drafts.", founder_name: "Dana Founder", founder_email: "dana@birthfund.org", founder_phone: "+1 555 0100", company_stage: "Seed", communication_prefs: "Slack for quick things, email for anything investors see." },
     { id: "2", company_name: "Luz de Atabey Midwifery Project", status: "05 - Onboarded", client_type: "Continuity Kit", start_date: "2027-01-06", end_date: null, scope_of_work: "Done-with-you Continuity Kit." },
@@ -310,7 +320,7 @@ const api = {
 // ---- State & routing (#/clients/<id>, #/resources) -------------------------------------
 const app = document.getElementById("app");
 const S = { me: null, clients: null, search: "", faq: { q: "", cat: "all", open: null }, res: { search: "", cat: "all", eng: "all" }, clientTab: "docs", fieldDraft: null };
-const route = () => { const h = location.hash.replace(/^#\/?/, "").split("/"); return { view: h[0] || "resources", id: h[1] }; };
+const route = () => { const h = location.hash.replace(/^#\/?/, "").split("/"); return { view: h[0] || "", id: h[1] }; };
 window.addEventListener("hashchange", () => render());
 
 // ---- Shell ------------------------------------------------------------------------
@@ -350,11 +360,12 @@ async function homeView(view) {
   const skin = skinFor(S.me.cp_type);
   const admin = S.me.kind === "staff";
   let body;
-  if (view === "resources") body = await resourcesTab();
+  if (view === "card") body = cardTab();
+  else if (view === "resources") body = await resourcesTab();
   else if (view === "faq") body = await faqTab();
   else body = await clientsTab(admin);
   app.innerHTML = header() + homeHero(skin) + `<main class="wrap">
-    ${tabsBar([["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
+    ${tabsBar([...(admin ? [] : [["card", "My Card"]]), ["resources", "Resources"], ["faq", "FAQ"], ["clients", admin ? "All Clients" : "My Clients"]], view, "data-go")}
     <div id="tab">${body}</div></main>`;
   bindShell();
   app.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => location.hash = "#/" + b.dataset.go);
@@ -431,6 +442,7 @@ function drawResources() {
 }
 function bindHome(view) {
   if (view === "faq") return bindFaq();
+  if (view === "card") return bindCard();
   if (view === "resources") {
     const upd = () => { S.res = { search: rq.value, cat: rc.value, eng: re.value }; drawResources(); };
     const rq = document.getElementById("rq"), rc = document.getElementById("rc"), re = document.getElementById("re");
@@ -439,6 +451,40 @@ function bindHome(view) {
     document.getElementById("q").oninput = (e) => { S.search = e.target.value; drawClients(); };
     drawClients();
   }
+}
+
+// ---- My card ------------------------------------------------------------------
+const CARD_HOST = "join.thecontinuity.co";
+const cardUrl = () => `https://${CARD_HOST}/${S.me.card_slug}`;
+function cardTab() {
+  if (!S.me.card_slug) return `<div class="empty"><h3>Your card is on its way.</h3><p>The team is setting up your digital business card. It'll show up here once it's ready.</p></div>`;
+  const url = cardUrl();
+  let qr = "";
+  if (window.qrcode) { const g = qrcode(0, "M"); g.addData(url); g.make(); qr = g.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); S.qrPng = g.createDataURL(10, 4); }
+  return `<div class="mycard">
+    <div class="card" style="display:block">
+      <h2 style="font-size:26px">Your digital business card</h2>
+      <p class="hint" style="margin-top:4px">Share it at events: tap your card on someone's phone, or let them scan your QR code. They can save your contact in one step.</p>
+      <div class="cardlink"><code>${esc(CARD_HOST + "/" + S.me.card_slug)}</code>
+        <button class="btn outline" type="button" id="copycard">${icon("link", "width:14px;height:14px")}Copy link</button>
+        <a class="btn btn-rainbow" href="${esc(url)}" target="_blank" rel="noopener">Open my card${icon("ext")}</a></div>
+      <h3 style="font-size:18px;margin:24px 0 10px">Your tap card</h3>
+      <p class="hint" style="margin:0 0 12px">${S.me.nfc_shipped ? "Your tap card has been mailed. It already opens your page." : "We'll mail you a tap card that opens this page. Until then, use your QR code."}</p>
+      <ol class="steps">
+        <li>Hold the card flat against the top back of their phone (iPhone) or the middle (Android). The phone needs to be unlocked.</li>
+        <li>A notification pops up. They tap it to open your card.</li>
+        <li>If nothing happens, show them your QR code instead.</li>
+      </ol>
+      <p class="hint" style="margin-top:16px">Something wrong on your card? Tell us in <a href="${SLACK}" target="_blank" rel="noopener">Slack</a> and we'll update it.</p>
+    </div>
+    <div class="qr">${qr || `<p class="hint">QR code unavailable.</p>`}
+      <p class="hint" style="margin:10px 0">Scan to open your card</p>
+      ${S.qrPng ? `<a class="btn outline" href="${S.qrPng}" download="${esc(S.me.card_slug)}-qr.gif">Download QR code</a>` : ""}</div>
+  </div>`;
+}
+function bindCard() {
+  const b = document.getElementById("copycard");
+  if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(cardUrl()); toast("Link copied"); } catch { prompt("Copy this link:", cardUrl()); } };
 }
 
 // ---- FAQ ----------------------------------------------------------------------
@@ -667,7 +713,9 @@ async function render() {
     if (r.view === "clients" && r.id) return await clientView(r.id);
     S.clientTab = "docs"; S.fieldDraft = null;
     if (r.view === "faq") { S.faq.open = r.id || null; if (r.id) { S.faq.q = ""; S.faq.cat = "all"; } }
-    return await homeView(["clients", "faq"].includes(r.view) ? r.view : "resources");
+    const home = S.me.kind === "staff" ? "resources" : "card";
+    const views = S.me.kind === "staff" ? ["clients", "faq", "resources"] : ["card", "clients", "faq", "resources"];
+    return await homeView(views.includes(r.view) ? r.view : home);
   } catch (e) {
     app.innerHTML = header() + `<main class="wrap"><p class="error">Something went wrong: ${esc(e.message || e)}</p></main>`;
     bindShell();
